@@ -296,6 +296,9 @@ impl SonosService {
             }
 
             Action::Nop => Ok(false),
+
+            // Linux audio actions are handled by App, not SonosService
+            Action::LinuxVolUp(_) | Action::LinuxVolDown(_) => Ok(false),
         }
         .context("Error while handling command")
     }

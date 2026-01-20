@@ -4,8 +4,11 @@ use tracing_appender::non_blocking::WorkerGuard;
 use tracing_subscriber::{EnvFilter, fmt::format::FmtSpan};
 
 mod app;
+pub mod audio;
+pub mod config;
 mod input;
 mod sonos;
+pub mod theme;
 mod view;
 
 use crate::{app::App, sonos::SpeakerState};
@@ -40,6 +43,10 @@ pub enum Action {
     SwitchView(ViewMode),
     NavigateFavorites(Direction),
     PlayFavorite(usize),
+    /// Increase Linux system volume
+    LinuxVolUp(u8),
+    /// Decrease Linux system volume
+    LinuxVolDown(u8),
     Nop,
 }
 
@@ -63,6 +70,20 @@ async fn main() {
                 -d --device <device> "Specify a speaker to connect to. Provide either an Ipv4 Address or a name to search for. Multiple values are possible by seperating them with a comma"
             )
             .required(false)
+        )
+        .arg(
+            arg!(
+                -t --theme <theme> "Color theme to use (default, gruvbox, dracula, catppuccin, badwolf)"
+            )
+            .required(false)
+            .default_value("default")
+        )
+        .arg(
+            arg!(
+                --"standalone" "Run in standalone mode for local audio control only (no Sonos)"
+            )
+            .required(false)
+            .action(clap::ArgAction::SetTrue)
         )
         .get_matches();
 
